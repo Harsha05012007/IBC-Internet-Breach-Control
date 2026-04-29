@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Website Security Check – IBC</title>
+  <link rel="stylesheet" href="/static/style_modern.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="nav-brand">
+        <div class="logo-glow"></div>
+        <span class="logo-text">IBC</span>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="/">Home</a></li>
+        <li><a href="/detect">Detection</a></li>
+        <li><a href="/voice-fraud">Voice Fraud</a></li>
+        <li><a href="/website-check">Website Check</a></li>
+        <li><a href="/awareness">Awareness</a></li>
+        <li><a href="/emergency">Emergency</a></li>
+      </ul>
+      <a href="/get-started" class="nav-cta">Get Started</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Page Header -->
+    <section class="page-header">
+      <h1 class="page-title">🔍 Website Security Check</h1>
+      <p class="page-subtitle">Scan websites for malware, phishing, and security threats before visiting</p>
+    </section>
+
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Tab Navigation -->
+      <div class="tab-container">
+        <button class="tab-btn active" data-tab="url-check" onclick="switchTab('url-check', event)">
+          <span class="tab-icon">🔗</span> Check URL
+        </button>
+        <button class="tab-btn" data-tab="domain-info" onclick="switchTab('domain-info', event)">
+          <span class="tab-icon">📊</span> Domain Info
+        </button>
+      </div>
+
+      <div class="content-grid">
+        <!-- Left Column: Input -->
+        <div class="input-panel">
+          <!-- URL Check Tab -->
+          <div id="url-check" class="tab-content active">
+            <div class="input-card">
+              <h2>Check Website Safety</h2>
+              <p class="input-description">Enter any website URL to check for malware, phishing, and security threats.</p>
+              
+              <input 
+                type="text" 
+                id="websiteInput" 
+                class="input-field" 
+                placeholder="Example: https://secure-verify.click/bank-login"
+              />
+              
+              <button class="btn btn-primary btn-large" onclick="scanWebsite()">
+                <span class="btn-icon">🔒</span> Scan Website
+              </button>
+
+              <div class="info-box">
+                <span class="info-icon">💡</span>
+                <span>Include full URL with https:// or http:// prefix</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Domain Info Tab -->
+          <div id="domain-info" class="tab-content">
+            <div class="input-card">
+              <h2>Domain Information</h2>
+              <p class="input-description">Get detailed information about a domain including registration, DNS, and server details.</p>
+              
+              <input 
+                type="text" 
+                id="domainInput" 
+                class="input-field" 
+                placeholder="Example: example.com"
+              />
+              
+              <button class="btn btn-primary btn-large" onclick="getDomainInfo()">
+                <span class="btn-icon">📊</span> Get Domain Info
+              </button>
+
+              <div class="info-box">
+                <span class="info-icon">ℹ️</span>
+                <span>Domain name without http:// or https://</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Results -->
+        <div class="results-panel">
+          <div id="results" class="results-card" style="display: none;">
+            <!-- Risk Score -->
+            <div class="risk-header">
+              <h3>Website Risk Assessment</h3>
+              <div id="riskLevel" class="risk-badge">
+                <span id="riskIcon">🟢</span>
+                <span id="riskText">Safe</span>
+              </div>
+            </div>
+
+            <!-- Score Meter -->
+            <div class="score-meter">
+              <div class="meter-background">
+                <div id="scoreBar" class="meter-fill"></div>
+              </div>
+              <div class="score-labels">
+                <span>Safe</span>
+                <span id="scoreValue" class="score-number">0</span>
+                <span>Dangerous</span>
+              </div>
+            </div>
+
+            <!-- Security Issues -->
+            <div class="threats-section">
+              <h4>⚠️ Security Issues Found</h4>
+              <div id="threatsList" class="threats-grid"></div>
+            </div>
+
+            <!-- Domain Details -->
+            <div id="domainDetails" style="display: none; padding: 15px; background: rgba(99, 102, 241, 0.08); border-radius: 8px; border-left: 3px solid var(--primary); margin-top: 20px;">
+              <h4 style="color: var(--primary-light); margin-bottom: 12px;">📋 Domain Details</h4>
+              <div id="domainInfo" style="font-size: 13px; color: var(--text-secondary);"></div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="recommendations" style="margin-top: 20px;">
+              <h4>Safety Recommendation</h4>
+              <ul id="recommendationsList">
+                <li>✅ Safe to visit</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3>Check website safety</h3>
+            <p>Enter a URL or domain to get security analysis</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Common Threats -->
+    <section style="margin-top: 80px;">
+      <h2 style="color: var(--text-primary); margin-bottom: 40px; text-align: center;">⚠️ Common Website Threats</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        <div style="background: rgba(255, 71, 87, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--danger);">
+          <h4 style="color: var(--danger); margin-bottom: 10px;">🎣 Phishing Sites</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">Fake sites mimicking legitimate companies to steal credentials</p>
+        </div>
+        <div style="background: rgba(255, 165, 2, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--warning);">
+          <h4 style="color: var(--warning); margin-bottom: 10px;">🦠 Malware Distribution</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">Sites hosting malicious software or drive-by downloads</p>
+        </div>
+        <div style="background: rgba(255, 71, 87, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--danger);">
+          <h4 style="color: var(--danger); margin-bottom: 10px;">💳 Credit Card Fraud</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">Fake payment pages harvesting credit card information</p>
+        </div>
+        <div style="background: rgba(255, 165, 2, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--warning);">
+          <h4 style="color: var(--warning); margin-bottom: 10px;">📧 Email Scams</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">Sites used in email-based phishing campaigns</p>
+        </div>
+        <div style="background: rgba(255, 71, 87, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--danger);">
+          <h4 style="color: var(--danger); margin-bottom: 10px;">🎬 Scareware</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">Pop-ups claiming your device is infected to sell fake antivirus</p>
+        </div>
+        <div style="background: rgba(255, 165, 2, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--warning);">
+          <h4 style="color: var(--warning); margin-bottom: 10px;">🎁 Fake Deals</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">Too-good-to-be-true offers collecting personal information</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chrome Extension Quick Access -->
+    <section style="margin-top: 80px; padding: 40px; background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.3); border-radius: 12px; text-align: center;">
+      <h2 style="color: var(--accent); margin-bottom: 20px;">⚡ Get Browser Extension</h2>
+      <p style="color: var(--text-secondary); font-size: 16px; margin-bottom: 30px;">Scan any website instantly without visiting this page</p>
+      <a href="/CHROME_EXTENSION_INSTALLATION.md" target="_blank" class="btn" style="background: linear-gradient(135deg, #00d4ff, #0891b2); padding: 15px 40px; font-size: 16px; display: inline-block; text-decoration: none;">
+        📖 Installation Guide
+      </a>
+    </section>
+  </div>
+
+  <script src="/static/script.js"></script>
+  <script>
+    // Tab Switching
+    function switchTab(tabName, event) {
+      if (event) event.preventDefault();
+      
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+        tab.style.display = 'none';
+      });
+      
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      const selectedTab = document.getElementById(tabName);
+      if (selectedTab) {
+        selectedTab.classList.add('active');
+        selectedTab.style.display = 'block';
+      }
+      
+      event.target.closest('.tab-btn').classList.add('active');
+      
+      const resultsCard = document.getElementById('results');
+      const emptyState = document.getElementById('emptyState');
+      if (resultsCard) resultsCard.style.display = 'none';
+      if (emptyState) emptyState.style.display = 'block';
+    }
+
+    // Scan Website Function
+    async function scanWebsite() {
+      const url = document.getElementById('websiteInput').value.trim();
+      if (!url) {
+        alert('Please enter a website URL');
+        return;
+      }
+
+      const resultsCard = document.getElementById('results');
+      const emptyState = document.getElementById('emptyState');
+      if (emptyState) emptyState.style.display = 'none';
+      if (resultsCard) resultsCard.style.display = 'block';
+
+      try {
+        const response = await fetch('/scan-website', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+        const data = await response.json();
+        displayResults(data);
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error analyzing website');
+      }
+    }
+
+    // Get Domain Info Function
+    async function getDomainInfo() {
+      const domain = document.getElementById('domainInput').value.trim();
+      if (!domain) {
+        alert('Please enter a domain name');
+        return;
+      }
+
+      const resultsCard = document.getElementById('results');
+      const emptyState = document.getElementById('emptyState');
+      if (emptyState) emptyState.style.display = 'none';
+      if (resultsCard) resultsCard.style.display = 'block';
+
+      try {
+        const response = await fetch('/scan-website', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: 'https://' + domain })
+        });
+        const data = await response.json();
+        displayResults(data);
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error getting domain information');
+      }
+    }
+
+    // Display Results
+    function displayResults(data) {
+      const riskBadge = document.getElementById('riskLevel');
+      const riskIcon = document.getElementById('riskIcon');
+      const riskText = document.getElementById('riskText');
+      const scoreValue = document.getElementById('scoreValue');
+      const scoreBar = document.getElementById('scoreBar');
+      
+      const score = data.risk_score || 0;
+      const percentage = (score / 100) * 100;
+      
+      let riskLevel, icon;
+      if (score < 30) {
+        riskLevel = 'Safe';
+        icon = '🟢';
+        if (riskBadge) riskBadge.className = 'risk-badge safe';
+      } else if (score < 70) {
+        riskLevel = 'Suspicious';
+        icon = '🟡';
+        if (riskBadge) riskBadge.className = 'risk-badge warning';
+      } else {
+        riskLevel = 'Dangerous';
+        icon = '🔴';
+        if (riskBadge) riskBadge.className = 'risk-badge danger';
+      }
+      
+      if (riskIcon) riskIcon.textContent = icon;
+      if (riskText) riskText.textContent = riskLevel;
+      if (scoreValue) scoreValue.textContent = score;
+      if (scoreBar) {
+        scoreBar.style.width = percentage + '%';
+        scoreBar.style.backgroundColor = score < 30 ? '#00ff88' : score < 70 ? '#ffaa00' : '#ff4444';
+      }
+      
+      const threatsList = document.getElementById('threatsList');
+      if (threatsList) {
+        threatsList.innerHTML = '';
+        if (data.threats && data.threats.length > 0) {
+          data.threats.forEach(threat => {
+            const threatDiv = document.createElement('div');
+            threatDiv.className = 'threat-item';
+            threatDiv.innerHTML = `<span class="threat-icon">⚠️</span> ${threat}`;
+            threatsList.appendChild(threatDiv);
+          });
+        } else {
+          threatsList.innerHTML = '<p style="color: var(--text-secondary); font-size: 14px;">No security issues detected</p>';
+        }
+      }
+
+      const recommendationsList = document.getElementById('recommendationsList');
+      if (recommendationsList) {
+        recommendationsList.innerHTML = '';
+        if (data.recommendations && data.recommendations.length > 0) {
+          data.recommendations.forEach(rec => {
+            const li = document.createElement('li');
+            li.innerHTML = rec;
+            recommendationsList.appendChild(li);
+          });
+        } else {
+          recommendationsList.innerHTML = '<li>✅ Safe to visit</li>';
+        }
+      }
+    }
+
+    // Keyboard shortcut
+    document.addEventListener('keydown', function(event) {
+      if (event.ctrlKey && event.key === 'Enter') {
+        const activeTab = document.querySelector('.tab-content.active');
+        if (activeTab && activeTab.id === 'url-check') {
+          scanWebsite();
+        } else if (activeTab && activeTab.id === 'domain-info') {
+          getDomainInfo();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+              <p style="color: var(--text-secondary); font-size: 12px;">Get security assessment in seconds.</p>
+            </div>
+            <div>
+              <p style="color: var(--accent); font-weight: 600; margin-bottom: 8px;">🌐 Works Everywhere</p>
+              <p style="color: var(--text-secondary); font-size: 12px;">Scan any website you visit while browsing.</p>
+            </div>
+            <div>
+              <p style="color: var(--accent); font-weight: 600; margin-bottom: 8px;">🔒 Privacy First</p>
+              <p style="color: var(--text-secondary); font-size: 12px;">Your browsing data stays private and secure.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Website Security Threats -->
+      <div class="card" style="margin-top: 50px;">
+        <h2 style="color: var(--accent); margin-bottom: 25px;">🚨 Website Security Threats We Detect</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+          <div style="background: rgba(255, 71, 87, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--danger);">
+            <h4 style="color: var(--danger); margin-bottom: 8px;">🎣 Phishing Sites</h4>
+            <p style="color: var(--text-secondary); font-size: 13px;">Fake websites mimicking banks, PayPal, Amazon to steal credentials</p>
+          </div>
+          <div style="background: rgba(255, 71, 87, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--danger);">
+            <h4 style="color: var(--danger); margin-bottom: 8px;">🦠 Malware Distribution</h4>
+            <p style="color: var(--text-secondary); font-size: 13px;">Sites hosting malicious files or spyware disguised as downloads</p>
+          </div>
+          <div style="background: rgba(255, 165, 2, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--warning);">
+            <h4 style="color: var(--warning); margin-bottom: 8px;">🔗 Drive-by Downloads</h4>
+            <p style="color: var(--text-secondary); font-size: 13px;">Sites that silently download malware without permission</p>
+          </div>
+          <div style="background: rgba(255, 165, 2, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--warning);">
+            <h4 style="color: var(--warning); margin-bottom: 8px;">🔐 SSL/Certificate Issues</h4>
+            <p style="color: var(--text-secondary); font-size: 13px;">Missing encryption or fake certificates designed to intercept data</p>
+          </div>
+          <div style="background: rgba(0, 212, 255, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent);">
+            <h4 style="color: var(--accent); margin-bottom: 8px;">👁️ Suspicious Domains</h4>
+            <p style="color: var(--text-secondary); font-size: 13px;">Unusual TLDs and domain misspellings used in scams</p>
+          </div>
+          <div style="background: rgba(0, 212, 255, 0.1); padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent);">
+            <h4 style="color: var(--accent); margin-bottom: 8px;">⚠️ Redirect Chains</h4>
+            <p style="color: var(--text-secondary); font-size: 13px;">Legitimate-looking URLs that redirect to malicious pages</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- URL Safety Tips -->
+      <div class="card" style="margin-top: 30px;">
+        <h2 style="color: var(--accent); margin-bottom: 25px;">✅ URL Safety Tips</h2>
+        
+        <div style="display: grid; gap: 20px;">
+          <div style="display: flex; gap: 15px; align-items: flex-start;">
+            <div style="color: var(--accent); font-size: 24px; flex-shrink: 0;">🔒</div>
+            <div>
+              <h4 style="color: var(--accent); margin-bottom: 5px;">Check HTTPS</h4>
+              <p style="color: var(--text-secondary); font-size: 13px;">Secure sites start with "https://" and show a padlock icon. Always use HTTPS for banking/shopping.</p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 15px; align-items: flex-start;">
+            <div style="color: var(--accent); font-size: 24px; flex-shrink: 0;">🔍</div>
+            <div>
+              <h4 style="color: var(--accent); margin-bottom: 5px;">Verify Domain Names</h4>
+              <p style="color: var(--text-secondary); font-size: 13px;">Watch for typos: <code style="background: rgba(0,0,0,0.2); padding: 2px 5px;">paypa1.com</code> vs <code style="background: rgba(0,0,0,0.2); padding: 2px 5px;">paypal.com</code>. Always double-check!</p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 15px; align-items: flex-start;">
+            <div style="color: var(--accent); font-size: 24px; flex-shrink: 0;">🚫</div>
+            <div>
+              <h4 style="color: var(--accent); margin-bottom: 5px;">Avoid IP Addresses</h4>
+              <p style="color: var(--text-secondary); font-size: 13px;">URLs like <code style="background: rgba(0,0,0,0.2); padding: 2px 5px;">http://192.168.1.1</code> are suspicious. Real sites use proper domain names.</p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 15px; align-items: flex-start;">
+            <div style="color: var(--accent); font-size: 24px; flex-shrink: 0;">⚠️</div>
+            <div>
+              <h4 style="color: var(--accent); margin-bottom: 5px;">Suspicious TLDs</h4>
+              <p style="color: var(--text-secondary); font-size: 13px;">Be cautious of .xyz, .top, .click, .tk, .ga - these are commonly abused in phishing attacks.</p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 15px; align-items: flex-start;">
+            <div style="color: var(--accent); font-size: 24px; flex-shrink: 0;">🔗</div>
+            <div>
+              <h4 style="color: var(--accent); margin-bottom: 5px;">Type URLs Manually</h4>
+              <p style="color: var(--text-secondary); font-size: 13px;">Don't click email links. Instead, manually type the website address or use bookmarks.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/script.js"></script>
+  <script src="/static/animations.js"></script>
+  <style>
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</body>
+</html>

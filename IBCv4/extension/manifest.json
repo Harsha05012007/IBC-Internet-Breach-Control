@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "IBC – Scam Detector",
+  "version": "1.0",
+  "description": "Intelligent Breach Control: Detect phishing and scams in real-time",
+  "permissions": ["activeTab", "scripting", "notifications", "tabs"],
+  "host_permissions": [
+    "http://127.0.0.1:5000/*",
+    "https://*/*",
+    "https://cybercrime.gov.in/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "IBC – Check this site",
+    "default_icon": {
+      "128": "icon-128.svg"
+    }
+  },
+  "icons": {
+    "128": "icon-128.svg"
+  }
+}

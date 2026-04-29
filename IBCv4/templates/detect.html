@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scam Detection – IBC</title>
+  <link rel="stylesheet" href="/static/style_modern.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="nav-brand">
+        <div class="logo-glow"></div>
+        <span class="logo-text">IBC</span>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="/">Home</a></li>
+        <li><a href="/detect">Detection</a></li>
+        <li><a href="/voice-fraud">Voice Fraud</a></li>
+        <li><a href="/website-check">Website Check</a></li>
+        <li><a href="/awareness">Awareness</a></li>
+        <li><a href="/emergency">Emergency</a></li>
+      </ul>
+      <a href="/get-started" class="nav-cta">Get Started</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Page Header -->
+    <section class="page-header">
+      <h1 class="page-title">🔍 Threat Detection Engine</h1>
+      <p class="page-subtitle">Analyze messages and URLs in real-time for phishing, scams, and malicious content</p>
+    </section>
+
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Tab Navigation -->
+      <div class="tab-container">
+        <button class="tab-btn active" data-tab="message" onclick="switchTab('message', event)">
+          <span class="tab-icon">💬</span> Scan Message
+        </button>
+        <button class="tab-btn" data-tab="url" onclick="switchTab('url', event)">
+          <span class="tab-icon">🔗</span> Scan URL
+        </button>
+      </div>
+
+      <div class="content-grid">
+        <!-- Left Column: Input -->
+        <div class="input-panel">
+          <!-- Message Tab -->
+          <div id="message" class="tab-content active">
+            <div class="input-card">
+              <h2>Suspicious Message?</h2>
+              <p class="input-description">Paste the message you want to analyze. Our AI will identify phishing attempts, scam patterns, and malicious links.</p>
+              
+              <textarea 
+                id="messageInput" 
+                class="input-field" 
+                placeholder="Paste your suspicious message here...&#10;&#10;Example: URGENT! Your bank account is limited. Verify now: http://bank-verify.xyz/login"
+                rows="8">
+              </textarea>
+              
+              <button id="scanBtn" class="btn btn-primary btn-large" onclick="scanMessage()">
+                <span class="btn-icon">⚡</span> Analyze Message
+              </button>
+            </div>
+          </div>
+
+          <!-- URL Tab -->
+          <div id="url" class="tab-content">
+            <div class="input-card">
+              <h2>Check a URL</h2>
+              <p class="input-description">Enter a website URL to check for malware, phishing, and security threats.</p>
+              
+              <input 
+                type="text" 
+                id="urlInput" 
+                class="input-field" 
+                placeholder="Example: https://secure-verify.click/bank-login"
+              />
+              
+              <button id="scanUrlBtn" class="btn btn-primary btn-large" onclick="scanUrl()">
+                <span class="btn-icon">🔍</span> Scan URL
+              </button>
+
+              <div class="info-box">
+                <span class="info-icon">ℹ️</span>
+                <span>Include full URL with https:// or http:// prefix</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Results -->
+        <div class="results-panel">
+          <div id="results" class="results-card" style="display: none;">
+            <!-- Risk Score Meter -->
+            <div class="risk-header">
+              <h3>Risk Assessment</h3>
+              <div id="riskLevel" class="risk-badge">
+                <span id="riskIcon">🟢</span>
+                <span id="riskText">Safe</span>
+              </div>
+            </div>
+
+            <!-- Score Visualization -->
+            <div class="score-meter">
+              <div class="meter-background">
+                <div id="scoreBar" class="meter-fill"></div>
+              </div>
+              <div class="score-labels">
+                <span>Safe</span>
+                <span id="scoreValue" class="score-number">0</span>
+                <span>Dangerous</span>
+              </div>
+            </div>
+
+            <!-- Threat Details -->
+            <div class="threats-section">
+              <h4>Detected Threats</h4>
+              <div id="threatsList" class="threats-grid"></div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="recommendations">
+              <h4>What to Do</h4>
+              <ul id="recommendationsList">
+                <li>✅ Safe to proceed</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3>Enter text to analyze</h3>
+            <p>Paste a message or URL above to get started</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Reference Guide -->
+    <section style="background: rgba(0, 212, 255, 0.05); border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 12px; padding: 40px; margin: 60px 0;">
+      <h2 style="color: var(--accent); margin-bottom: 30px;">🎯 What We Look For</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        <div>
+          <h4 style="color: var(--accent); margin-bottom: 10px;">⏰ Artificial Urgency</h4>
+          <p style="color: var(--text-secondary); font-size: 14px;">Messages that demand immediate action ("Urgent!", "Act now", "Limited time")</p>
+        </div>
+        <div>
+          <h4 style="color: var(--accent); margin-bottom: 10px;">🏛️ Authority Impersonation</h4>
+          <p style="color: var(--text-secondary); font-size: 14px;">Pretending to be banks, government, or companies ("Verify your account")</p>
+        </div>
+        <div>
+          <h4 style="color: var(--accent); margin-bottom: 10px;">😨 Fear Tactics</h4>
+          <p style="color: var(--text-secondary); font-size: 14px;">Creating panic ("Account suspended", "Fraud detected", "Unusual activity")</p>
+        </div>
+        <div>
+          <h4 style="color: var(--accent); margin-bottom: 10px;">💰 False Rewards</h4>
+          <p style="color: var(--text-secondary); font-size: 14px;">Too-good-to-be-true offers ("You won!", "Claim your prize", "Free money")</p>
+        </div>
+        <div>
+          <h4 style="color: var(--accent); margin-bottom: 10px;">💳 Payment Requests</h4>
+          <p style="color: var(--text-secondary); font-size: 14px;">Asking for sensitive info ("Enter OTP", "Verify card", "Bank details")</p>
+        </div>
+        <div>
+          <h4 style="color: var(--accent); margin-bottom: 10px;">🔗 Malicious Links</h4>
+          <p style="color: var(--text-secondary); font-size: 14px;">Suspicious URLs, shorteners, IP addresses, and fake domains</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/script.js"></script>
+  <script>
+    // Tab Switching Function
+    function switchTab(tabName, event) {
+      if (event) event.preventDefault();
+      
+      // Hide all tab content
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+        tab.style.display = 'none';
+      });
+      
+      // Remove active state from all buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      // Show selected tab
+      const selectedTab = document.getElementById(tabName);
+      if (selectedTab) {
+        selectedTab.classList.add('active');
+        selectedTab.style.display = 'block';
+      }
+      
+      // Add active state to clicked button
+      event.target.closest('.tab-btn').classList.add('active');
+      
+      // Hide results when switching tabs
+      const resultsCard = document.getElementById('results');
+      const emptyState = document.getElementById('emptyState');
+      if (resultsCard) resultsCard.style.display = 'none';
+      if (emptyState) emptyState.style.display = 'block';
+    }
+
+    // Scan Message Function
+    async function scanMessage() {
+      const message = document.getElementById('messageInput').value.trim();
+      if (!message) {
+        alert('Please enter a message to analyze');
+        return;
+      }
+
+      const resultsCard = document.getElementById('results');
+      const emptyState = document.getElementById('emptyState');
+      if (emptyState) emptyState.style.display = 'none';
+      if (resultsCard) resultsCard.style.display = 'block';
+
+      try {
+        const response = await fetch('/scan-message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: message })
+        });
+        const data = await response.json();
+        displayResults(data);
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error analyzing message');
+      }
+    }
+
+    // Scan URL Function
+    async function scanURL() {
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) {
+        alert('Please enter a URL to analyze');
+        return;
+      }
+
+      const resultsCard = document.getElementById('results');
+      const emptyState = document.getElementById('emptyState');
+      if (emptyState) emptyState.style.display = 'none';
+      if (resultsCard) resultsCard.style.display = 'block';
+
+      try {
+        const response = await fetch('/scan-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+        const data = await response.json();
+        displayResults(data);
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error analyzing URL');
+      }
+    }
+
+    // Display Results Function
+    function displayResults(data) {
+      // Update risk level
+      const riskBadge = document.getElementById('riskLevel');
+      const riskIcon = document.getElementById('riskIcon');
+      const riskText = document.getElementById('riskText');
+      const scoreValue = document.getElementById('scoreValue');
+      const scoreBar = document.getElementById('scoreBar');
+      
+      const score = data.risk_score || data.score || 0;
+      const percentage = (score / 100) * 100;
+      
+      // Determine risk level
+      let riskLevel, icon;
+      if (score < 45) {
+        riskLevel = 'Safe';
+        icon = '🟢';
+        if (riskBadge) riskBadge.className = 'risk-badge safe';
+      } else if (score < 70) {
+        riskLevel = 'Suspicious';
+        icon = '🟡';
+        if (riskBadge) riskBadge.className = 'risk-badge warning';
+      } else {
+        riskLevel = 'Dangerous';
+        icon = '🔴';
+        if (riskBadge) riskBadge.className = 'risk-badge danger';
+      }
+      
+      if (riskIcon) riskIcon.textContent = icon;
+      if (riskText) riskText.textContent = riskLevel;
+      if (scoreValue) scoreValue.textContent = score + '/100';
+      if (scoreBar) {
+        scoreBar.style.width = percentage + '%';
+        scoreBar.style.backgroundColor = score < 45 ? '#10b981' : score < 70 ? '#f59e0b' : '#ef4444';
+      }
+      
+      // Display threats
+      const threatsList = document.getElementById('threatsList');
+      if (threatsList) {
+        threatsList.innerHTML = '';
+        if (data.threats && data.threats.length > 0) {
+          data.threats.forEach(threat => {
+            const threatDiv = document.createElement('div');
+            threatDiv.className = 'threat-item';
+            threatDiv.innerHTML = `<span class="threat-icon">⚠️</span> ${threat}`;
+            threatsList.appendChild(threatDiv);
+          });
+        } else {
+          threatsList.innerHTML = '<p style="color: var(--text-secondary); font-size: 14px;">No threats detected</p>';
+        }
+      }
+      
+      // Display recommendations
+      const recommendationsList = document.getElementById('recommendationsList');
+      if (recommendationsList) {
+        recommendationsList.innerHTML = '';
+        if (data.reasons && data.reasons.length > 0) {
+          data.reasons.forEach(reason => {
+            const li = document.createElement('li');
+            li.innerHTML = reason;
+            recommendationsList.appendChild(li);
+          });
+        } else {
+          recommendationsList.innerHTML = '<li>✅ Safe to proceed</li>';
+        }
+      }
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(event) {
+      if (event.ctrlKey && event.key === 'Enter') {
+        const activeTab = document.querySelector('.tab-content.active');
+        if (activeTab && activeTab.id === 'message') {
+          scanMessage();
+        } else if (activeTab && activeTab.id === 'url') {
+          scanURL();
+        }
+      }
+    });
+  </script>
+  <script src="/static/animations.js"></script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Fraud Detection – IBC</title>
+  <link rel="stylesheet" href="/static/style_modern.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="nav-brand">
+        <div class="logo-glow"></div>
+        <span class="logo-text">IBC</span>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="/">Home</a></li>
+        <li><a href="/detect">Detection</a></li>
+        <li><a href="/voice-fraud">Voice Fraud</a></li>
+        <li><a href="/website-check">Website Check</a></li>
+        <li><a href="/awareness">Awareness</a></li>
+        <li><a href="/emergency">Emergency</a></li>
+      </ul>
+      <a href="/get-started" class="nav-cta">Get Started</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Page Header -->
+    <section class="page-header">
+      <h1 class="page-title">🎤 Voice & Call Fraud Detection</h1>
+      <p class="page-subtitle">Analyze suspicious calls and voice messages for fraud patterns and risk assessment</p>
+    </section>
+
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Tab Navigation -->
+      <div class="tab-container">
+        <button class="tab-btn active" data-tab="text-input" onclick="switchTab('text-input', event)">
+          <span class="tab-icon">📝</span> Text Description
+        </button>
+        <button class="tab-btn" data-tab="voice-input" onclick="switchTab('voice-input', event)">
+          <span class="tab-icon">🎙️</span> Voice Input
+        </button>
+      </div>
+
+      <div class="content-grid">
+        <!-- Left Column: Input -->
+        <div class="input-panel">
+          <!-- Text Input Tab -->
+          <div id="text-input" class="tab-content active">
+            <div class="input-card">
+              <h2>Describe the Call</h2>
+              <p class="input-description">Write what the caller said or describe the suspicious call you received. Include key phrases and details.</p>
+              
+              <textarea 
+                id="voiceInput" 
+                class="input-field" 
+                placeholder="Example: A person called claiming to be from my bank and asking me to confirm my OTP and card details because of unusual activity on my account..."
+                rows="8">
+              </textarea>
+              
+              <button class="btn btn-primary btn-large" onclick="scanVoice()">
+                <span class="btn-icon">🔍</span> Analyze Call
+              </button>
+
+              <div class="info-box">
+                <span class="info-icon">🔒</span>
+                <span>Your data is analyzed locally and never stored</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Voice Input Tab -->
+          <div id="voice-input" class="tab-content">
+            <div class="input-card">
+              <h2>Record or Upload</h2>
+              <p class="input-description">Record a voice message or upload an audio file of the suspicious call.</p>
+              
+              <!-- Recording Controls -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                <button id="recordBtn" class="btn" style="background: linear-gradient(135deg, #ffa502, #ff8c00); margin-bottom: 0;">
+                  🔴 Start Recording
+                </button>
+                <button id="stopBtn" class="btn" style="background: linear-gradient(135deg, #ff4757, #ff6b81); margin-bottom: 0; display: none;">
+                  ⏹️ Stop
+                </button>
+              </div>
+
+              <!-- Recording Status -->
+              <div id="recordingStatus" style="display: none; text-align: center; margin-bottom: 20px; padding: 15px; background: rgba(255, 165, 2, 0.1); border-radius: 8px; border: 1px solid rgba(255, 165, 2, 0.3);">
+                <span id="recordingTime" style="font-size: 18px; font-weight: 600; color: #ffa502;">0:00</span>
+                <p style="color: var(--text-secondary); font-size: 12px; margin-top: 8px;">🔴 Recording in progress...</p>
+              </div>
+
+              <!-- Audio Playback -->
+              <div id="audioPlayback" style="display: none; margin-bottom: 20px;">
+                <audio id="recordedAudio" controls style="width: 100%; margin-bottom: 15px;"></audio>
+                <button id="transcribeBtn" class="btn btn-primary btn-large" style="width: 100%; margin-bottom: 0;">
+                  ✍️ Transcribe & Analyze
+                </button>
+              </div>
+
+              <!-- File Upload -->
+              <div style="border: 2px dashed var(--border-light); border-radius: 12px; padding: 30px; text-align: center; background: rgba(99, 102, 241, 0.05); cursor: pointer; transition: var(--transition);" id="uploadDropZone">
+                <p style="font-size: 32px; margin-bottom: 10px;">📁</p>
+                <p style="color: var(--accent); font-weight: 600; margin-bottom: 5px;">Click or drag file here</p>
+                <p style="color: var(--text-secondary); font-size: 12px;">MP3, WAV, M4A (Max 50MB)</p>
+                <input type="file" id="voiceFileInput" accept="audio/*" style="display: none;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Results -->
+        <div class="results-panel">
+          <div id="results" class="results-card" style="display: none;">
+            <!-- Risk Score -->
+            <div class="risk-header">
+              <h3>Fraud Risk Assessment</h3>
+              <div id="riskLevel" class="risk-badge">
+                <span id="riskIcon">🟢</span>
+                <span id="riskText">Safe</span>
+              </div>
+            </div>
+
+            <!-- Score Meter -->
+            <div class="score-meter">
+              <div class="meter-background">
+                <div id="scoreBar" class="meter-fill"></div>
+              </div>
+              <div class="score-labels">
+                <span>Safe</span>
+                <span id="scoreValue" class="score-number">0</span>
+                <span>Dangerous</span>
+              </div>
+            </div>
+
+            <!-- Fraud Patterns -->
+            <div class="threats-section">
+              <h4>🚨 Detected Fraud Patterns</h4>
+              <div id="threatsList" class="threats-grid"></div>
+            </div>
+
+            <!-- Psychological Triggers -->
+            <div id="psychologyDiv" style="display: none; margin-bottom: 20px;">
+              <h4 style="color: var(--accent); margin-bottom: 12px;">🧠 Psychological Tactics</h4>
+              <div id="psychologyTags" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+            </div>
+
+            <!-- Threat Type -->
+            <div style="padding: 15px; background: rgba(255, 71, 87, 0.08); border-radius: 8px; border-left: 3px solid var(--danger);">
+              <h4 style="color: var(--danger); margin-bottom: 8px; font-size: 14px;">⚠️ Threat Type</h4>
+              <p id="threatType" style="color: var(--text-secondary); font-size: 14px;">N/A</p>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="recommendations" style="margin-top: 20px;">
+              <h4>What to Do</h4>
+              <ul id="recommendationsList">
+                <li>✅ Report to authorities</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="empty-state">
+            <div class="empty-icon">🎤</div>
+            <h3>Analyze suspicious calls</h3>
+            <p>Describe or record a voice message to get risk assessment</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Common Fraud Types -->
+    <section style="margin-top: 80px;">
+      <h2 style="color: var(--text-primary); margin-bottom: 40px; text-align: center;">📚 Common Voice Fraud Tactics</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        <div style="background: rgba(255, 71, 87, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--danger);">
+          <h4 style="color: var(--danger); margin-bottom: 10px;">🏦 Bank Impersonation</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">Caller claims to be from your bank reporting unusual activity</p>
+        </div>
+        <div style="background: rgba(255, 165, 2, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--warning);">
+          <h4 style="color: var(--warning); margin-bottom: 10px;">🎁 Prize Scam</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">You've won a prize or lottery you never entered</p>
+        </div>
+        <div style="background: rgba(255, 71, 87, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--danger);">
+          <h4 style="color: var(--danger); margin-bottom: 10px;">👮 Law Enforcement</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">Claims to be police with arrest warrant</p>
+        </div>
+        <div style="background: rgba(255, 165, 2, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--warning);">
+          <h4 style="color: var(--warning); margin-bottom: 10px;">👨‍👩‍👧 Family Emergency</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">Pretends to be family member needing money</p>
+        </div>
+        <div style="background: rgba(255, 71, 87, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--danger);">
+          <h4 style="color: var(--danger); margin-bottom: 10px;">🎯 Tech Support</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">Claims to be tech support fixing a problem</p>
+        </div>
+        <div style="background: rgba(255, 165, 2, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--warning);">
+          <h4 style="color: var(--warning); margin-bottom: 10px;">🛍️ Delivery Problem</h4>
+          <p style="color: var(--text-secondary); font-size: 13px;">Package delivery needing payment or info</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Emergency Help -->
+    <section style="margin-top: 80px; padding: 40px; background: rgba(255, 71, 87, 0.1); border: 1px solid rgba(255, 71, 87, 0.3); border-radius: 12px; text-align: center;">
+      <h2 style="color: var(--danger); margin-bottom: 20px;">🚨 Being Scammed Right Now?</h2>
+      <p style="color: var(--text-secondary); font-size: 16px; margin-bottom: 30px;">Get emergency help and report the fraud immediately</p>
+      <button onclick="window.location.href='/emergency'" class="btn" style="background: linear-gradient(135deg, #ff4757, #ff6b81); padding: 15px 40px; font-size: 16px;">
+        📞 Emergency Help
+      </button>
+    </section>
+  </div>
+
+  <script src="/static/script.js"></script>
+  <script>
+    // Tab Switching
+    function switchTab(tabName, event) {
+      if (event) event.preventDefault();
+      
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+        tab.style.display = 'none';
+      });
+      
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      const selectedTab = document.getElementById(tabName);
+      if (selectedTab) {
+        selectedTab.classList.add('active');
+        selectedTab.style.display = 'block';
+      }
+      
+      event.target.closest('.tab-btn').classList.add('active');
+      
+      const resultsCard = document.getElementById('results');
+      const emptyState = document.getElementById('emptyState');
+      if (resultsCard) resultsCard.style.display = 'none';
+      if (emptyState) emptyState.style.display = 'block';
+    }
+
+    // Scan Voice Function
+    async function scanVoice() {
+      const voiceText = document.getElementById('voiceInput').value.trim();
+      if (!voiceText) {
+        alert('Please enter a description of the call');
+        return;
+      }
+
+      const resultsCard = document.getElementById('results');
+      const emptyState = document.getElementById('emptyState');
+      if (emptyState) emptyState.style.display = 'none';
+      if (resultsCard) resultsCard.style.display = 'block';
+
+      try {
+        const response = await fetch('/scan-voice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: voiceText })
+        });
+        const data = await response.json();
+        displayResults(data);
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error analyzing call');
+      }
+    }
+
+    // Display Results
+    function displayResults(data) {
+      const riskBadge = document.getElementById('riskLevel');
+      const riskIcon = document.getElementById('riskIcon');
+      const riskText = document.getElementById('riskText');
+      const scoreValue = document.getElementById('scoreValue');
+      const scoreBar = document.getElementById('scoreBar');
+      
+      const score = data.risk_score || 0;
+      const percentage = (score / 100) * 100;
+      
+      let riskLevel, icon;
+      if (score < 30) {
+        riskLevel = 'Safe';
+        icon = '🟢';
+        if (riskBadge) riskBadge.className = 'risk-badge safe';
+      } else if (score < 70) {
+        riskLevel = 'Suspicious';
+        icon = '🟡';
+        if (riskBadge) riskBadge.className = 'risk-badge warning';
+      } else {
+        riskLevel = 'Dangerous';
+        icon = '🔴';
+        if (riskBadge) riskBadge.className = 'risk-badge danger';
+      }
+      
+      if (riskIcon) riskIcon.textContent = icon;
+      if (riskText) riskText.textContent = riskLevel;
+      if (scoreValue) scoreValue.textContent = score;
+      if (scoreBar) {
+        scoreBar.style.width = percentage + '%';
+        scoreBar.style.backgroundColor = score < 30 ? '#00ff88' : score < 70 ? '#ffaa00' : '#ff4444';
+      }
+      
+      const threatsList = document.getElementById('threatsList');
+      if (threatsList) {
+        threatsList.innerHTML = '';
+        if (data.threats && data.threats.length > 0) {
+          data.threats.forEach(threat => {
+            const threatDiv = document.createElement('div');
+            threatDiv.className = 'threat-item';
+            threatDiv.innerHTML = `<span class="threat-icon">⚠️</span> ${threat}`;
+            threatsList.appendChild(threatDiv);
+          });
+        } else {
+          threatsList.innerHTML = '<p style="color: var(--text-secondary); font-size: 14px;">No fraud patterns detected</p>';
+        }
+      }
+
+      const threatType = document.getElementById('threatType');
+      if (threatType) {
+        threatType.textContent = data.fraud_type || 'Undetermined';
+      }
+    }
+
+    // Keyboard shortcut
+    document.addEventListener('keydown', function(event) {
+      if (event.ctrlKey && event.key === 'Enter') {
+        scanVoice();
+      }
+    });
+  </script>
+  <script src="/static/animations.js"></script>
+</body>
+</html>

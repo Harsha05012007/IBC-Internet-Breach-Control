@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IBC – Scam Detector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚔️ IBC</h1>
+      <p>Security Scanner</p>
+    </div>
+
+    <div id="loading" style="display: none; text-align: center; padding: 20px;">
+      <div class="spinner"></div>
+      <p style="color: #a8b5d1; font-size: 13px;">Scanning website...</p>
+    </div>
+
+    <div id="content" style="display: block;">
+      <div class="url-display">
+        <p style="font-size: 11px; color: #a8b5d1; margin-bottom: 5px;">Current URL:</p>
+        <code id="currentUrl" style="font-size: 11px; word-break: break-all; color: #00d4ff;"></code>
+      </div>
+
+      <button id="scanBtn" class="btn-scan">🔍 Scan Website</button>
+
+      <div id="results" style="display: none; margin-top: 20px;">
+        <div class="result-badge" id="resultBadge"></div>
+        <div class="risk-meter">
+          <div class="meter-fill" id="meterFill"></div>
+        </div>
+        <div class="risk-score" id="riskScore"></div>
+        <div id="details" style="margin-top: 15px; font-size: 12px; color: #a8b5d1; max-height: 150px; overflow-y: auto;"></div>
+      </div>
+
+      <div id="error" style="display: none; margin-top: 15px; padding: 10px; background: rgba(255, 71, 87, 0.1); border: 1px solid #ff4757; border-radius: 4px; color: #ff4757; font-size: 12px;"></div>
+
+      <div class="footer">
+        <a href="http://127.0.0.1:5000" target="_blank" style="font-size: 12px;">📊 Open Full Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

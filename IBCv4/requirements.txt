@@ -1,0 +1,6 @@
+Flask>=2.2
+Markdown>=3.3
+SpeechRecognition>=3.8.1
+pydub>=0.25.1
+# Requires ffmpeg on PATH for audio format conversion (used by pydub)
+# Optional: add other dependencies here
